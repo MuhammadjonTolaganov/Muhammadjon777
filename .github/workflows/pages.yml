@@ -1,7 +1,7 @@
 # X Taomlar Mini App'ni GitHub Pages'ga joylashtiradi.
 # Ikki job: birinchisi Pages'ni yoqadi va saytni yig'adi, ikkinchisi deploy qiladi.
-# `github-pages` muhiti job boshlanishida tekshiriladi, shuning uchun uni
-# yoqadigan qadam alohida jobda bo'lishi shart.
+# `environment: github-pages` ataylab yozilmagan — yangi yoqilgan repoda uning
+# branch cheklovi deploy jobini qadamlar boshlanmasdan yiqitadi.
 name: Deploy Pages
 
 on:
@@ -45,9 +45,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+      - run: echo "Sayt manzili: ${{ steps.deploy.outputs.page_url }}"
