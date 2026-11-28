@@ -48,4 +48,4 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
-      - run: echo "Sayt manzili: ${{ steps.deploy.outputs.page_url }}"
+      - run: echo "Sayt manzili ${{ steps.deploy.outputs.page_url }}"
