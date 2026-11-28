@@ -42,8 +42,12 @@ Ikkita **alohida** narsa bor va ular bir joyda turishi shart emas.
 | **Mini App** | `index.html` + `assets/` | HTTPS manzil. Statik fayllar, server kerak emas |
 | **Bot** | `bot/bot.js` | O'chmaydigan Node jarayoni. Long polling — **domen, HTTPS va ochiq port kerak emas** |
 
-**Mini App uchun — GitHub Pages.** Bepul, repo allaqachon bor, sozlash 3 ta klik.
-Netlify, Vercel, Cloudflare Pages ham xuddi shunday ishlaydi.
+**Eng oson yo'l — Vercel.** Mini App ham, bot ham bitta joyda turadi va
+kompyuteringiz o'chiq bo'lsa ham **24/7 ishlaydi**. Bot bu holda webhook
+rejimida (`api/telegram.js`) ishlaydi, uzluksiz jarayon kerak emas.
+Quyidagi "Vercel'ga joylashtirish" bo'limiga qarang.
+
+Faqat Mini App kerak bo'lsa — GitHub Pages, Netlify, Cloudflare Pages ham bo'ladi.
 
 **Bot uchun:**
 
@@ -63,38 +67,93 @@ VPS'da uzluksiz ishlashi uchun:
 sudo npm i -g pm2 && pm2 start bot/bot.js --name xtaomlar && pm2 save && pm2 startup
 ```
 
-## 1-qadam. Saytni joylashtirish
+## Vercel'ga joylashtirish (24/7, server kerak emas)
 
-Telegram Mini App faqat **HTTPS** manzilni qabul qiladi.
+Bot ikki rejimda ishlay oladi va kodi bitta:
 
-**GitHub Pages (eng oson):**
+| Rejim | Fayl | Qayerda |
+|---|---|---|
+| **Webhook** | `api/telegram.js` | Vercel. Telegram o'zi so'rov yuboradi, jarayon kutib turmaydi |
+| **Long polling** | `bot/bot.js` | Kompyuter yoki VPS. Uzluksiz ishlab turishi kerak |
+
+Ikkalasi bir vaqtda ishlamaydi — Telegram bittasini tanlaydi.
+
+### 1. Deploy
+
+1. [vercel.com](https://vercel.com) → **Add New → Project** → GitHub repo'ni import qiling
+2. **Root Directory** ni `x-taomlar` qilib belgilang ← buni o'tkazib yubormang
+3. Framework Preset: **Other**, Build Command bo'sh
+4. **Deploy**
+
+Manzilingiz: `https://<loyiha>.vercel.app/` — bu Mini App'ning o'zi.
+
+### 2. Sozlamalar
+
+Vercel'da **Settings → Environment Variables**:
+
+| Nomi | Qiymati |
+|---|---|
+| `BOT_TOKEN` | @BotFather bergan token |
+| `TG_WEBHOOK_SECRET` | o'zingiz o'ylab topgan maxfiy so'z |
+| `SHOP_NAME` | X Taomlar |
+
+`ADMIN_CHAT_ID` ni hozir qoldiring — 4-qadamda qo'shasiz.
+Qo'shgach **Deployments → Redeploy** bosing (yangi o'zgaruvchilar shunda kuchga kiradi).
+
+### 3. Webhook'ni ulash
+
+Brauzerda bir marta oching (`<TOKEN>` va `<SECRET>` ni o'zingiznikiga almashtiring):
+
+```
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<loyiha>.vercel.app/api/telegram&secret_token=<SECRET>
+```
+
+`{"ok":true}` chiqsa — bo'ldi. Token brauzer tarixida qolishini istamasangiz,
+`bot/.env` ni to'ldirib shu buyruqni ishlating:
 
 ```bash
-git add x-taomlar && git commit -m "X Taomlar mini app" && git push
+node bot/set-webhook.js https://<loyiha>.vercel.app/api/telegram
 ```
 
-Keyin GitHub’da: `Settings → Pages → Source: Deploy from a branch`, branch’ni tanlang.
-Manzil shunday bo‘ladi:
+### 4. Admin chatni ulash
 
-```
-https://<foydalanuvchi>.github.io/Muhammadjon777/x-taomlar/
-```
+Botga `/id` yozing — raqamni qaytaradi. Uni Vercel'da `ADMIN_CHAT_ID`
+o'zgaruvchisiga yozing va **Redeploy** qiling. Shundan keyin har bir
+buyurtma sizga xabar bo'lib keladi.
 
-Vercel yoki Netlify’ga ham shu papkani tashlasangiz bo‘ladi.
+### 5. Tekshirish
 
-## 2-qadam. Botni sozlash
+Botga `/start` → **«🍽 Menyuni ochish»** tugmasi chiqadi → bosing →
+taom tanlab buyurtma bering. Admin chatga xabar tushishi kerak.
+
+> **Diqqat:** Vercel'ning bepul Hobby tarifi notijorat loyihalar uchun.
+> Oshxona haqiqatan ishlay boshlaganda Pro tarifga ($20/oy) o'tasiz yoki
+> arzon VPS'ga ko'chasiz — kod o'zgarmaydi, faqat `bot/bot.js` ni
+> ishlatasiz va `node bot/set-webhook.js off` qilasiz.
+
+## Kompyuter yoki VPS'da ishga tushirish
+
+Vercel ishlatmasangiz — bot long polling rejimida ishlaydi. Mini App'ning
+fayllari baribir biror HTTPS manzilda turishi kerak (GitHub Pages, Netlify,
+Cloudflare Pages — bari bo'ladi).
 
 ```bash
 cp bot/.env.example bot/.env
 ```
 
-`bot/.env` ichini to‘ldiring:
+`bot/.env` ni to'ldiring:
 
 ```
 BOT_TOKEN=@BotFather bergan token
-WEBAPP_URL=https://... (1-qadamdagi manzil)
+WEBAPP_URL=https://... (Mini App manzili)
 ADMIN_CHAT_ID=
 SHOP_NAME=X Taomlar
+```
+
+Oldin webhook qo'ygan bo'lsangiz, uni o'chiring — aks holda polling ishlamaydi:
+
+```bash
+node bot/set-webhook.js off
 ```
 
 Botni ishga tushiring:
@@ -103,15 +162,24 @@ Botni ishga tushiring:
 node bot/bot.js
 ```
 
-Botga `/id` yozing — u sizning `chat_id`ingizni qaytaradi. Uni `ADMIN_CHAT_ID`ga yozing va botni qayta ishga tushiring. Shundan keyin har bir buyurtma sizga xabar bo‘lib keladi.
+Botga `/id` yozing — `chat_id`ingizni qaytaradi. Uni `ADMIN_CHAT_ID`ga yozib,
+botni qayta ishga tushiring.
 
-**Muhim:** `bot/.env` fayli `.gitignore`da — token hech qachon git’ga tushmaydi. Token chatga yoki skrinshotga tushib qolsa, @BotFather’da `/revoke` qilib yangisini oling.
+VPS'da uzluksiz ishlashi uchun `pm2` ishlating (buyrug'i yuqorida).
 
-## 3-qadam. @BotFather sozlamalari
+## @BotFather sozlamalari
 
-1. `/mybots` → botingiz → **Bot Settings → Menu Button** → `WEBAPP_URL`ni kiriting
-   (`bot.js` buni o‘zi ham qiladi, lekin qo‘lda qo‘yib qo‘ygan ma’qul)
-2. `/setdescription`, `/setabouttext`, `/setuserpic` — bot profilini to‘ldiring
+`/mybots` → botingiz → `/setdescription`, `/setabouttext`, `/setuserpic` bilan
+profilni to'ldiring.
+
+> **Menu Button qo'ymang.** Telegram'da `WebApp.sendData` faqat **klaviatura
+> tugmasi** orqali ochilgan Mini App'da ishlaydi. Chat menyusi tugmasidan
+> ochilsa, buyurtma jimgina yo'qoladi. Shuning uchun bot ishga tushganda menyu
+> tugmasini o'zi o'chiradi, mijozlar esa `/start` dagi
+> **«🍽 Menyuni ochish»** tugmasidan kirishadi.
+>
+> Agar baribir menyu tugmasidan ochilsa, ilova buyurtmani yo'qotmaydi: savatni
+> qaytarib, nima qilish kerakligini yozib ko'rsatadi.
 
 ## Narx va taomlarni o‘zgartirish
 
