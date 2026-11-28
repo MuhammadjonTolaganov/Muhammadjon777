@@ -1,7 +1,8 @@
 # X Taomlar Mini App'ni GitHub Pages'ga joylashtiradi.
 # Ikki job: birinchisi Pages'ni yoqadi va saytni yig'adi, ikkinchisi deploy qiladi.
-# `environment: github-pages` ataylab yozilmagan — yangi yoqilgan repoda uning
-# branch cheklovi deploy jobini qadamlar boshlanmasdan yiqitadi.
+# deploy jobida `environment: github-pages` majburiy — Pages API usiz
+# deployment yaratmaydi. Pages'ni yoqadigan configure-pages esa alohida
+# jobda turishi kerak, chunki muhit job boshlanishidayoq tekshiriladi.
 name: Deploy Pages
 
 on:
@@ -45,6 +46,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
