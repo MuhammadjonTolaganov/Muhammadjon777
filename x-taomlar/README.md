@@ -33,6 +33,36 @@ x-taomlar/
    └─ .env.example     ← sozlama namunasi
 ```
 
+## Qayerga joylashtirish kerak
+
+Ikkita **alohida** narsa bor va ular bir joyda turishi shart emas.
+
+| | Nima | Nima kerak |
+|---|---|---|
+| **Mini App** | `index.html` + `assets/` | HTTPS manzil. Statik fayllar, server kerak emas |
+| **Bot** | `bot/bot.js` | O'chmaydigan Node jarayoni. Long polling — **domen, HTTPS va ochiq port kerak emas** |
+
+**Mini App uchun — GitHub Pages.** Bepul, repo allaqachon bor, sozlash 3 ta klik.
+Netlify, Vercel, Cloudflare Pages ham xuddi shunday ishlaydi.
+
+**Bot uchun:**
+
+| Variant | Narx | Kimga |
+|---|---|---|
+| O'z kompyuteringiz | bepul | Sinash uchun. Kompyuter o'chsa bot ham o'chadi |
+| Oracle Cloud Free Tier | bepul | Ro'yxatdan o'tish qiyinroq, lekin umrbod bepul VPS |
+| Render / Railway | bepul–$5 | Eng oson deploy, karta so'rashi mumkin |
+| Hetzner / Contabo VPS | €4–5/oy | Eng ishonchli. Bot uchun eng kichik tarif yetadi |
+| ps.uz / ahost.uz | mahalliy | To'lov so'mda qulay bo'lsa |
+
+Bot juda kam resurs yeydi — 1 yadro, 512 MB xotira bemalol yetadi.
+
+VPS'da uzluksiz ishlashi uchun:
+
+```bash
+sudo npm i -g pm2 && pm2 start bot/bot.js --name xtaomlar && pm2 save && pm2 startup
+```
+
 ## 1-qadam. Saytni joylashtirish
 
 Telegram Mini App faqat **HTTPS** manzilni qabul qiladi.
