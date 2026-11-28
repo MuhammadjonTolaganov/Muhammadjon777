@@ -5,6 +5,37 @@ Yetkazib berish shahar ichida bepul.
 
 > Nom vaqtinchalik — `X Taomlar`. O‘zgartirish uchun pastdagi **Nomni almashtirish** bo‘limiga qarang.
 
+## Hozirgi holat (2026-11-28)
+
+| Nima | Holati | Manzil |
+|---|---|---|
+| Mini App — GitHub Pages | ✅ jonli, 24/7 | https://muhammadjontolaganov.github.io/Muhammadjon777/x-taomlar/ |
+| Mini App — Vercel | ✅ jonli, 24/7 | https://muhammadjon777-x-taomlar.vercel.app |
+| Webhook funksiyasi | ✅ javob beradi | `/api/telegram` |
+| Bot | ⏳ sozlanmagan | pastga qarang |
+| Avtomatik nashr | ✅ `main`ga push → `gh-pages` yangilanadi | `.github/workflows/pages.yml` |
+
+**Qolgan yagona qadam.** Vercel → loyiha → *Settings → Environment Variables*
+ga to'rtta qiymat qo'shish, so'ng *Deployments → ⋯ → Redeploy*:
+
+| Nomi | Qiymati |
+|---|---|
+| `BOT_TOKEN` | @BotFather → `/mybots` → bot → API Token |
+| `TG_WEBHOOK_SECRET` | o'zingiz o'ylab topasiz; repoga yozmang |
+| `ADMIN_CHAT_ID` | buyurtmalar tushadigan chat (botga `/id` yozing) |
+| `SHOP_NAME` | `X Taomlar` |
+
+So'ng webhook'ni bir marta ulang:
+
+```
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://muhammadjon777-x-taomlar.vercel.app/api/telegram&secret_token=<SECRET>
+```
+
+`{"ok":true}` chiqsa — bot 24/7 ishlaydi, hech qanday server kerak emas.
+
+> Pages manbai `gh-pages` branchi. Workflow `x-taomlar/` ni o'sha branchning
+> `/x-taomlar/` papkasiga ko'chiradi; ildizdagi eski saytga tegmaydi.
+
 ## Nimalar bor
 
 - 11 ta taomli menyu, har biri rasm, tavsif, narx va qo‘shimchalari bilan
