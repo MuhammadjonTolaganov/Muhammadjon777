@@ -76,6 +76,24 @@
     if (n <= 0) delete state.cart[id]; else state.cart[id] = n;
     store(LS_CART, JSON.stringify(state.cart));
     renderCartChrome(); renderGrid(); renderCart();
+    syncClosingConfirmation();
+  }
+
+  function syncClosingConfirmation() {
+    if (!tg) return;
+    try {
+      if (cartCount() > 0) tg.enableClosingConfirmation && tg.enableClosingConfirmation();
+      else tg.disableClosingConfirmation && tg.disableClosingConfirmation();
+    } catch (e) {}
+  }
+
+  /* Telegram "orqaga" tugmasi: varaqni yopadi, ichki sahifadan menyuga qaytaradi */
+  function syncBackButton() {
+    if (!tg || !tg.BackButton) return;
+    try {
+      var deep = state.openDish || !$("#view-menu").classList.contains("is-on");
+      if (deep) tg.BackButton.show(); else tg.BackButton.hide();
+    } catch (e) {}
   }
 
   /* ---------- til ---------- */
@@ -224,6 +242,7 @@
     $("#scrim").classList.add("is-on");
     $("#sheet").classList.add("is-on");
     document.body.style.overflow = "hidden";
+    syncBackButton();
     haptic("light");
   }
   function closeSheet() {
@@ -232,6 +251,7 @@
     $("#sheet").classList.remove("is-on");
     $("#done").classList.remove("is-on");
     document.body.style.overflow = "";
+    syncBackButton();
   }
 
   /* ---------- ko'rinishlar ---------- */
@@ -239,6 +259,7 @@
     $$(".view").forEach(function (v) { v.classList.toggle("is-on", v.id === "view-" + view); });
     $$(".tab").forEach(function (b) { b.classList.toggle("is-on", b.dataset.go === view); });
     renderCartChrome();
+    syncBackButton();
     window.scrollTo({ top: 0, behavior: "instant" in document.body.style ? "instant" : "auto" });
   }
 
@@ -277,6 +298,21 @@
     };
   }
 
+  function clearCart() {
+    state.cart = {};
+    store(LS_CART, "{}");
+    renderCart(); renderGrid(); renderCartChrome();
+    syncClosingConfirmation();
+  }
+
+  function showDone(titleKey, textKey, closeKey) {
+    $("#doneTitle").textContent = t(titleKey);
+    $("#doneText").textContent = t(textKey);
+    $("#doneClose").textContent = t(closeKey);
+    $("#scrim").classList.add("is-on");
+    $("#done").classList.add("is-on");
+  }
+
   function submitOrder(e) {
     e.preventDefault();
     if (!validate()) {
@@ -290,22 +326,33 @@
     btn.textContent = t("sending");
 
     var payload = JSON.stringify(buildOrder());
-    try {
-      if (tg && tg.sendData) {
-        tg.sendData(payload);        // bot web_app_data orqali oladi
-      }
-    } catch (err) { /* brauzerda ochilgan bo'lsa — jim o'tamiz */ }
 
-    state.cart = {};
-    store(LS_CART, "{}");
-    renderCart(); renderGrid(); renderCartChrome();
-    btn.disabled = false;
-    btn.textContent = t("send");
+    // Telegram tashqarisida (brauzerda) — faqat ko'rsatib qo'yamiz
+    if (!tg || !tg.sendData) {
+      clearCart();
+      btn.disabled = false; btn.textContent = t("send");
+      showDone("sentTitle", "sentText", "sentClose");
+      haptic("medium");
+      return;
+    }
 
-    $("#scrim").classList.add("is-on");
-    $("#done").classList.add("is-on");
-    haptic("medium");
-    try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e2) {}
+    // Savatni oldindan tozalaymiz; yuborilmasa — qaytaramiz
+    var snapshot = JSON.parse(JSON.stringify(state.cart));
+    clearCart();
+
+    try { tg.sendData(payload); } catch (err) {}
+
+    // sendData muvaffaqiyatli bo'lsa Telegram Mini App'ni darhol yopadi.
+    // Ilova hali ochiqligicha qolsa — demak yubormadi (klaviatura tugmasi
+    // orqali ochilmagan). Shunda savatni qaytarib, sababini aytamiz.
+    setTimeout(function () {
+      state.cart = snapshot;
+      store(LS_CART, JSON.stringify(snapshot));
+      renderCart(); renderGrid(); renderCartChrome(); syncClosingConfirmation();
+      btn.disabled = false; btn.textContent = t("send");
+      showDone("failTitle", "failText", "failClose");
+      try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("error"); } catch (e2) {}
+    }, 2500);
   }
 
   /* ---------- fotolar uchun havolalar ---------- */
@@ -458,7 +505,13 @@
         tg.expand();
         tg.setHeaderColor && tg.setHeaderColor("#1E1512");
         tg.setBackgroundColor && tg.setBackgroundColor("#FDF6E9");
-        tg.enableClosingConfirmation && tg.enableClosingConfirmation();
+        tg.disableVerticalSwipes && tg.disableVerticalSwipes();
+        syncClosingConfirmation();
+        syncBackButton();
+        tg.BackButton && tg.BackButton.onClick(function () {
+          if (state.openDish) closeSheet();
+          else go("menu");
+        });
         var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (u && u.first_name && !$("#in-name").value) {
           $("#in-name").value = [u.first_name, u.last_name].filter(Boolean).join(" ");

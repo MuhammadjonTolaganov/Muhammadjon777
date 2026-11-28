@@ -150,12 +150,14 @@ async function main() {
   const me = await call("getMe", {});
   if (!me.ok) { console.error("Token noto'g'ri."); process.exit(1); }
   console.log(`✅ @${me.result.username} ishga tushdi. Mini App: ${WEBAPP}`);
+  console.log("   Mijozlar /start yozib, «Menyuni ochish» tugmasi orqali kirishadi.");
   if (!ADMIN) console.warn("⚠️  ADMIN_CHAT_ID belgilanmagan — buyurtmalar konsolga yoziladi. /id bilan o'z id'ingizni oling.");
 
-  // Chat menyusidagi tugma
-  await call("setChatMenuButton", {
-    menu_button: { type: "web_app", text: "Menyu", web_app: { url: WEBAPP } }
-  });
+  // MUHIM: Telegram'da WebApp.sendData FAQAT klaviatura tugmasi orqali
+  // ochilgan Mini App'da ishlaydi. Chat menyusi tugmasidan ochilsa,
+  // buyurtma jimgina yo'qoladi. Shuning uchun menyu tugmasini o'chirib,
+  // yagona ishlaydigan kirish yo'lini qoldiramiz — /start dagi tugma.
+  await call("setChatMenuButton", { menu_button: { type: "commands" } });
 
   let offset = 0;
   for (;;) {
