@@ -1,55 +1,58 @@
-# X Taomlar Mini App'ni GitHub Pages'ga joylashtiradi.
-# Ikki job: birinchisi Pages'ni yoqadi va saytni yig'adi, ikkinchisi deploy qiladi.
-# deploy jobida `environment: github-pages` majburiy — Pages API usiz
-# deployment yaratmaydi. Pages'ni yoqadigan configure-pages esa alohida
-# jobda turishi kerak, chunki muhit job boshlanishidayoq tekshiriladi.
+# X Taomlar Mini App'ni gh-pages branchidagi /x-taomlar/ papkasiga sinxronlaydi.
+#
+# Nega deploy-pages emas: bu repoda Pages manbai sifatida gh-pages branchi
+# tanlangan, shuning uchun actions/deploy-pages ishlatib bo'lmaydi. Fayllarni
+# to'g'ridan-to'g'ri o'sha branchga qo'yamiz — ildizdagi eski saytga tegmasdan.
 name: Deploy Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'x-taomlar/**'
+      - 'x-taomlar/index.html'
+      - 'x-taomlar/assets/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/configure-pages@v5
+      - name: main'ni olish
+        uses: actions/checkout@v4
         with:
-          enablement: true
+          path: src
 
-      # Faqat mini app papkasini chiqaramiz; SQL darslar Pages'ga tushmaydi.
-      - name: Saytni yig'ish
+      - name: gh-pages'ni olish
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Mini app'ni ko'chirish
         run: |
-          mkdir -p _site/x-taomlar
-          cp -r x-taomlar/index.html x-taomlar/assets _site/x-taomlar/
-          printf '<!doctype html><meta charset="utf-8"><title>X Taomlar</title><meta http-equiv="refresh" content="0; url=./x-taomlar/">' > _site/index.html
+          rm -rf site/x-taomlar
+          mkdir -p site/x-taomlar
+          cp src/x-taomlar/index.html site/x-taomlar/
+          cp -r src/x-taomlar/assets site/x-taomlar/
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
-      - run: echo "Sayt manzili ${{ steps.deploy.outputs.page_url }}"
+      - name: Nashr qilish
+        working-directory: site
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add x-taomlar
+          if git diff --cached --quiet; then
+            echo "O'zgarish yo'q — nashr qilinmadi."
+          else
+            git commit -m "X Taomlar: ${GITHUB_SHA::7} dan yangilandi"
+            git push
+            echo "Nashr qilindi."
+          fi
