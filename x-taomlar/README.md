@@ -5,36 +5,38 @@ Yetkazib berish shahar ichida bepul.
 
 > Nom vaqtinchalik — `X Taomlar`. O‘zgartirish uchun pastdagi **Nomni almashtirish** bo‘limiga qarang.
 
-## Hozirgi holat (2026-11-28)
+## Hozirgi holat — ishlab turibdi
 
 | Nima | Holati | Manzil |
 |---|---|---|
-| Mini App — GitHub Pages | ✅ jonli, 24/7 | https://muhammadjontolaganov.github.io/Muhammadjon777/x-taomlar/ |
-| Mini App — Vercel | ✅ jonli, 24/7 | https://muhammadjon777-x-taomlar.vercel.app |
-| Webhook funksiyasi | ✅ javob beradi | `/api/telegram` |
-| Bot | ⏳ sozlanmagan | pastga qarang |
-| Avtomatik nashr | ✅ `main`ga push → `gh-pages` yangilanadi | `.github/workflows/pages.yml` |
+| Mini App | ✅ 24/7 | https://muhammadjon777-x-taomlar.vercel.app |
+| Mini App (zaxira) | ✅ 24/7 | https://muhammadjontolaganov.github.io/Muhammadjon777/x-taomlar/ |
+| Bot | ✅ 24/7 | Vercel webhook, `/api/telegram` |
+| Avtomatik nashr | ✅ | `main`ga push → Vercel va `gh-pages` yangilanadi |
 
-**Qolgan yagona qadam.** Vercel → loyiha → *Settings → Environment Variables*
-ga to'rtta qiymat qo'shish, so'ng *Deployments → ⋯ → Redeploy*:
+Server yo'q, oylik to'lov yo'q, kompyuter yopiq bo'lsa ham ishlaydi.
 
-| Nomi | Qiymati |
-|---|---|
-| `BOT_TOKEN` | @BotFather → `/mybots` → bot → API Token |
-| `TG_WEBHOOK_SECRET` | o'zingiz o'ylab topasiz; repoga yozmang |
-| `ADMIN_CHAT_ID` | buyurtmalar tushadigan chat (botga `/id` yozing) |
-| `SHOP_NAME` | `X Taomlar` |
+### Webhook buzilsa
 
-So'ng webhook'ni bir marta ulang:
+@BotFather'da token **revoke** qilinsa, Telegram webhook'ni ham o'chiradi —
+bot javob bermay qoladi. Tiklash uchun `BOT_TOKEN` ni Vercel'da yangilang,
+Redeploy qiling va shu havolani oching:
 
 ```
-https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://muhammadjon777-x-taomlar.vercel.app/api/telegram&secret_token=<SECRET>
+/api/setup?key=<TG_WEBHOOK_SECRET>&set=1
 ```
 
-`{"ok":true}` chiqsa — bot 24/7 ishlaydi, hech qanday server kerak emas.
+Tokenni hech qayerga yozish shart emas — endpoint uni Vercel'dagi
+`BOT_TOKEN` dan oladi. `&set=1` siz ochsangiz faqat holatni ko'rsatadi.
 
-> Pages manbai `gh-pages` branchi. Workflow `x-taomlar/` ni o'sha branchning
-> `/x-taomlar/` papkasiga ko'chiradi; ildizdagi eski saytga tegmaydi.
+### Hali qilinmagan
+
+- **Haqiqiy to'lov yo'q.** «Click / Payme» shunchaki mijozning tanlovi,
+  pul o'tmaydi. Buning uchun provayder bilan shartnoma va alohida ulanish kerak.
+- **Rasmlar Wikimedia'dan.** `bifteks` va `kotlet` eng kuchsizi. Oshxonaning
+  o'z fotolari (900×675) ancha yaxshi chiqadi.
+- **Buyurtmalar saqlanmaydi.** Faqat Telegram xabari sifatida keladi. Tarix
+  kerak bo'lsa, `bot/core.js` dagi buyurtma qismiga baza qo'shiladi.
 
 ## Nimalar bor
 
