@@ -213,7 +213,7 @@ const planetMat = new THREE.ShaderMaterial({
       vec3 q = vec3(p.x*cos(ang)-p.z*sin(ang), p.y, p.x*sin(ang)+p.z*cos(ang));
       float warp = fbm(q*3.0 + vec3(0.0, uTime*0.005, 0.0));
       float bands = lat*9.0 + warp*2.2 + fbm(q*vec3(1.0,6.0,1.0))*1.4;
-      vec3 c1 = vec3(0.62,0.42,0.28), c2 = vec3(0.86,0.74,0.58), c3 = vec3(0.35,0.20,0.15), c4 = vec3(0.30,0.45,0.55);
+      vec3 c1 = vec3(0.55,0.30,0.16), c2 = vec3(0.92,0.78,0.58), c3 = vec3(0.30,0.13,0.07), c4 = vec3(0.25,0.42,0.55);
       float s = sin(bands*2.0)*0.5+0.5;
       vec3 col = mix(c1, c2, s);
       col = mix(col, c3, smoothstep(0.6,0.9, sin(bands*0.7+1.3)*0.5+0.5)*0.7);
@@ -239,11 +239,11 @@ const atmoMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix)*normal); vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vW;
     void main(){ vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW);
-      float f = pow(clamp(1.0 + dot(N, V) * 1.0, 0.0, 1.0), 4.0);
+      float f = pow(max(-dot(N, V), 0.0), 2.2);
       float l = smoothstep(-0.5, 0.6, dot(-N, uSun) * -1.0 + 0.2);
-      gl_FragColor = vec4(vec3(0.45,0.6,1.0)*f*l*0.9, 1.0); }`,
+      gl_FragColor = vec4(vec3(0.45,0.6,1.0)*f*l*1.3, 1.0); }`,
 });
-planet.add(new THREE.Mesh(new THREE.SphereGeometry(PLANET_R * 1.08, 96, 48), atmoMat));
+planet.add(new THREE.Mesh(new THREE.SphereGeometry(PLANET_R * 1.05, 96, 48), atmoMat));
 const ringMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide,
   uniforms: { uSun: { value: SUN_DIR }, uR0: { value: PLANET_R * 1.45 }, uR1: { value: PLANET_R * 2.5 }, uPR: { value: PLANET_R }, uCenter: { value: PLANET_POS } },
@@ -561,7 +561,7 @@ composer.addPass(cinema);
 // ---------- camera path ----------
 const KEYS = [
   { p: [0, 2, 40], l: [0, 0, -40], off: 0, fov: 50 },
-  { p: [55, 12, -150], l: PLANET_POS.toArray(), off: 0.2, fov: 45 },
+  { p: [310, 20, -190], l: PLANET_POS.toArray(), off: 0.2, fov: 45 },
   { p: [-118, 14, -566], l: [FLEET_POS.x, FLEET_POS.y, FLEET_POS.z], off: 0.2, fov: 50 },
   { p: [0, 1.5, -887], l: [0, 1.0, -905], off: 0.18, fov: 50 },
   { p: [DRIFT_POS.x, 2, DRIFT_POS.z + 52], l: DRIFT_POS.toArray(), off: 0.16, fov: 50 },
