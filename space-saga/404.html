@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>404 · Lost in the void · AETHERFALL</title>
+  <meta name="description" content="AETHERFALL is an original cinematic space saga. Jump to lightspeed, meet the Warden fleet, ignite an Emberblade and shake the drift." />
+  <meta name="theme-color" content="#04050a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body data-page="404">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="brand" href="./">AETHERFALL</a>
+    <nav></nav>
+    <button id="sound" class="icon-btn" aria-pressed="false" title="Sound"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="label">Sound off</span></button>
+  </header>
+  <main>
+    <section class="lost" data-scene="4">
+      <p class="kicker reveal">Signal lost · Sector 404</p>
+      <h1 class="title reveal"><span>LOST</span></h1>
+      <p class="lede reveal">This lane collapsed into the drift. Shake your window or your phone to clear the rocks, or tap to fire a shockwave.</p>
+      <div class="cta reveal">
+        <a class="btn primary" href="./">Jump home</a>
+        <button id="motion" class="btn ghost" hidden>Enable motion</button>
+      </div>
+      <p id="motion-state" class="tiny reveal"></p>
+    </section>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

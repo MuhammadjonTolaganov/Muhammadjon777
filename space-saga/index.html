@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AETHERFALL — A war written in starlight</title>
+  <meta name="description" content="AETHERFALL is an original cinematic space saga. Jump to lightspeed, meet the Warden fleet, ignite an Emberblade and shake the drift." />
+  <meta name="theme-color" content="#04050a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body data-page="home">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <div class="letterbox top" aria-hidden="true"></div>
+  <div class="letterbox bottom" aria-hidden="true"></div>
+
+  <div id="intro" aria-hidden="true">
+    <p class="intro-line">Cycle 4127 of the Ember Accord</p>
+    <p class="intro-line second">The last lighthouse star is going dark</p>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#top" data-jump>AETHERFALL</a>
+    <nav>
+      <a href="#saga" data-jump>Saga</a>
+      <a href="#fleet" data-jump>Fleet</a>
+      <a href="#blades" data-jump>Blades</a>
+      <a href="#drift" data-jump>Drift</a>
+    </nav>
+    <button id="sound" class="icon-btn" aria-pressed="false" title="Sound">
+      <span class="bars"><i></i><i></i><i></i><i></i></span><span class="label">Sound off</span>
+    </button>
+  </header>
+
+  <main>
+    <section id="top" class="hero" data-scene="0">
+      <p class="kicker reveal">The Ember Accord has fallen</p>
+      <h1 class="title reveal"><span>AETHER</span><span>FALL</span></h1>
+      <p class="lede reveal">When the last lighthouse star went dark, the Wardens rose to carry its fire across the Shattered Reach.</p>
+      <div class="cta reveal">
+        <button id="jump" class="btn primary">Make the jump</button>
+        <a class="btn ghost" href="#saga" data-jump>Explore the saga</a>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span></span>Scroll</div>
+    </section>
+
+    <section id="saga" class="panel" data-scene="1">
+      <div class="card reveal">
+        <p class="kicker">Chapter I</p>
+        <h2>The Shattered Reach</h2>
+        <p>Nine systems once orbited the lighthouse star Velunis. Its light kept the hyperlanes open and the old wars asleep. Now it is dimming, and the storm giant Orrath has begun to swallow the lanes one by one.</p>
+        <p>Three powers race for what is left: the Iron Synod, the drifting Choir of Kesh, and the Wardens, who swore to keep the light alive or burn with it.</p>
+        <ul class="stats">
+          <li><b data-count="9">0</b><span>systems</span></li>
+          <li><b data-count="3">0</b><span>powers</span></li>
+          <li><b data-count="1">0</b><span>dying star</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="fleet" class="panel" data-scene="2">
+      <div class="card reveal">
+        <p class="kicker">Chapter II</p>
+        <h2>The Warden Fleet</h2>
+        <p>Built in the shipyards of Orrath's rings, every hull carries a sliver of Velunis in its reactor.</p>
+        <div class="ships">
+          <article>
+            <h3>Lancer interceptor</h3>
+            <p>Forward-swept blade wings, twin ember cannons, and a pilot who never looks back.</p>
+            <dl><dt>Crew</dt><dd>1</dd><dt>Top speed</dt><dd>0.4 lux</dd></dl>
+          </article>
+          <article>
+            <h3>Halcyon frigate</h3>
+            <p>A spinning habitat ring around a diamond spine. Home, hangar and hammer of the fleet.</p>
+            <dl><dt>Crew</dt><dd>340</dd><dt>Hangar</dt><dd>12 Lancers</dd></dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="blades" class="panel" data-scene="3">
+      <div class="card reveal">
+        <p class="kicker">Chapter III</p>
+        <h2>Emberblades</h2>
+        <p>Each blade is a shard of a collapsed star, held in a field no wider than a hair. Wardens choose their colour once, for life.</p>
+        <p class="hint"><b>Click or tap the blade</b> to ignite it, then move your mouse or finger to swing.</p>
+        <div class="swatches" role="radiogroup" aria-label="Blade colour">
+          <button class="swatch on" data-color="#ff8a2a" style="--c:#ff8a2a" aria-label="Ember"></button>
+          <button class="swatch" data-color="#2ef2ff" style="--c:#2ef2ff" aria-label="Glacier"></button>
+          <button class="swatch" data-color="#b45cff" style="--c:#b45cff" aria-label="Void"></button>
+          <button class="swatch" data-color="#7dff6a" style="--c:#7dff6a" aria-label="Verdant"></button>
+          <button class="swatch" data-color="#f4f1ff" style="--c:#f4f1ff" aria-label="Dawn"></button>
+        </div>
+        <button id="ignite" class="btn primary small">Ignite</button>
+      </div>
+    </section>
+
+    <section id="drift" class="panel" data-scene="4">
+      <div class="card reveal">
+        <p class="kicker">Chapter IV</p>
+        <h2>The Drift</h2>
+        <p>Where Orrath tore a moon apart, the rocks still tumble. They feel every tremor in the Reach, and yours too.</p>
+        <p class="hint"><b>Grab this browser window and shake it.</b> On a phone, tilt and shake it. Click or tap the field to fire a shockwave.</p>
+        <button id="motion" class="btn primary small" hidden>Enable motion</button>
+        <p id="motion-state" class="tiny"></p>
+      </div>
+    </section>
+
+    <section id="join" class="panel end" data-scene="5">
+      <div class="card center reveal">
+        <p class="kicker">The light needs you</p>
+        <h2>Join the Wardens</h2>
+        <p>Get word when the next chapter of the saga lands.</p>
+        <form id="signup" class="signup">
+          <input type="email" required placeholder="you@starmail.com" aria-label="Email" />
+          <button class="btn primary" type="submit">Answer the call</button>
+        </form>
+        <p id="signup-msg" class="tiny" role="status"></p>
+      </div>
+      <footer>AETHERFALL is an original universe. &copy; 2026. Built with three.js.</footer>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
